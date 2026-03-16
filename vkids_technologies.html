@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VK-IDS Technologies Private Limited</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand: #0a1628; --accent: #0066ff; --cyan: #00c8ff;
+      --gold: #f5a623; --light: #f0f4f8; --text: #1a2332;
+      --muted: #6b7a90; --card-bg: #fff; --border: rgba(0,0,0,0.08);
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--text); }
+
+    /* ===== NAV ===== */
+    nav {
+      background: var(--brand); padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; position: sticky; top: 0; z-index: 200;
+      border-bottom: 1px solid rgba(0,200,255,0.15);
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .logo-text { font-family: 'Rajdhani', sans-serif; color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 1px; line-height: 1.1; }
+    .logo-text span { color: var(--cyan); }
+    .logo-text small { display: block; font-size: 9px; font-family: 'DM Sans', sans-serif; font-weight: 300; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+    .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+    .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: color 0.2s; cursor: pointer; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff;
+      width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+      font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .icon-btn:hover { background: rgba(0,200,255,0.15); border-color: var(--cyan); }
+    .cart-badge { position: relative; }
+    .cbadge { position: absolute; top: -5px; right: -5px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 500; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .nav-signin-btn { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 16px; border-radius: 7px; font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+    .nav-signin-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-signup-btn { background: var(--accent); border: none; color: #fff; padding: 7px 16px; border-radius: 7px; font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+    .nav-signup-btn:hover { background: #0055dd; }
+    .user-pill { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 5px 12px; cursor: pointer; transition: all 0.2s; }
+    .user-pill:hover { border-color: var(--cyan); }
+    .user-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; }
+    .user-name { font-size: 13px; color: #fff; font-weight: 500; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(5,10,20,0.75); align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 440px; padding: 2.5rem; position: relative; animation: modalIn 0.25s ease; margin: 1rem; }
+    @keyframes modalIn { from { opacity:0; transform: scale(0.94) translateY(12px); } to { opacity:1; transform: scale(1) translateY(0); } }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: #f0f4f8; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--muted); transition: all 0.2s; }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
+    .modal-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; }
+    .modal-logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .modal-logo-text { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; color: var(--brand); }
+    .modal-logo-text span { color: var(--accent); }
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 1.75rem; background: #f0f4f8; border-radius: 10px; padding: 4px; }
+    .auth-tab { flex: 1; padding: 9px; text-align: center; font-size: 14px; font-weight: 500; border-radius: 7px; cursor: pointer; transition: all 0.2s; color: var(--muted); border: none; background: transparent; font-family: 'DM Sans', sans-serif; }
+    .auth-tab.active { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .mform-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .mform-group label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 500; }
+    .mform-group input {
+      border: 1px solid #e2e8f0; border-radius: 9px; padding: 11px 14px;
+      font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text);
+      outline: none; transition: border-color 0.2s; background: #fff; width: 100%;
+    }
+    .mform-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,102,255,0.08); }
+    .mform-group input.error { border-color: #ef4444; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: var(--muted); padding: 0; }
+    .strength-bar { height: 4px; border-radius: 2px; margin-top: 6px; background: #e2e8f0; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; width: 0%; }
+    .strength-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .form-error { font-size: 11px; color: #ef4444; margin-top: 3px; display: none; }
+    .form-error.show { display: block; }
+    .auth-submit { width: 100%; background: var(--accent); color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; margin-top: 4px; }
+    .auth-submit:hover { background: #0055dd; transform: translateY(-1px); }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+    .divider-line { flex: 1; height: 1px; background: #e2e8f0; }
+    .divider-text { font-size: 12px; color: var(--muted); }
+    .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .social-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; cursor: pointer; font-size: 13px; color: var(--text); font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .social-btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .switch-auth { text-align: center; margin-top: 1.25rem; font-size: 13px; color: var(--muted); }
+    .switch-auth a { color: var(--accent); cursor: pointer; font-weight: 500; text-decoration: none; }
+    .switch-auth a:hover { text-decoration: underline; }
+    .forgot-link { text-align: right; font-size: 12px; color: var(--accent); cursor: pointer; margin-top: -8px; margin-bottom: 14px; }
+    .forgot-link:hover { text-decoration: underline; }
+    .terms-note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.6; }
+    .terms-note a { color: var(--accent); text-decoration: none; }
+    .auth-success { text-align: center; padding: 1rem 0; }
+    .success-icon { font-size: 52px; margin-bottom: 1rem; display: block; }
+    .success-title { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ===== USER DROPDOWN ===== */
+    .user-dropdown { position: fixed; top: 74px; right: 2rem; background: #fff; border: 1px solid var(--border); border-radius: 14px; min-width: 220px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); z-index: 300; display: none; overflow: hidden; }
+    .user-dropdown.open { display: block; }
+    .dropdown-header { padding: 1rem 1.25rem; border-bottom: 1px solid #f0f4f8; }
+    .dropdown-username { font-size: 15px; font-weight: 500; color: var(--brand); }
+    .dropdown-email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 11px 1.25rem; font-size: 14px; color: var(--text); cursor: pointer; transition: background 0.15s; border: none; background: none; width: 100%; font-family: 'DM Sans', sans-serif; text-align: left; }
+    .dropdown-item:hover { background: #f6f9ff; color: var(--accent); }
+    .dropdown-item.danger { color: #ef4444; }
+    .dropdown-item.danger:hover { background: #fff5f5; }
+    .dropdown-divider { height: 1px; background: #f0f4f8; }
+
+    /* ===== MARQUEE ===== */
+    .marquee-wrap { background: var(--accent); padding: 10px 0; overflow: hidden; white-space: nowrap; }
+    .marquee-inner { display: inline-block; animation: marquee 22s linear infinite; }
+    .marquee-inner span { font-size: 12px; font-weight: 500; color: #fff; letter-spacing: 1px; padding: 0 2rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: var(--brand); color: #fff;
+      padding: 4rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+      position: relative; overflow: hidden; min-height: 480px;
+    }
+    .hero::before { content: ''; position: absolute; top: -60px; right: -60px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(0,102,255,0.18) 0%, transparent 70%); }
+    .hero-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,200,255,0.12); border: 1px solid rgba(0,200,255,0.3); color: var(--cyan); font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 1.25rem; }
+    .hero h1 { font-family: 'Rajdhani', sans-serif; font-size: 48px; font-weight: 700; line-height: 1.1; margin-bottom: 1rem; }
+    .hero h1 em { color: var(--cyan); font-style: normal; }
+    .hero p { color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.8; margin-bottom: 2rem; font-weight: 300; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; padding: 12px 28px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-primary:hover { background: #0055dd; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--cyan); border: 1px solid rgba(0,200,255,0.4); padding: 12px 28px; border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+    .btn-outline:hover { background: rgba(0,200,255,0.08); }
+    .hero-right { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.1rem 1.25rem; }
+    .stat-card.featured { grid-column: 1/-1; background: rgba(0,102,255,0.15); border-color: rgba(0,102,255,0.35); }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+    .stat-val { font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 600; color: #fff; }
+    .stat-trend { font-size: 12px; color: #4cdf9a; margin-top: 2px; }
+    .stat-sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+    /* ===== SECTIONS ===== */
+    .section { padding: 3rem 2.5rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .section-title { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 600; color: var(--brand); }
+    .section-title span { color: var(--accent); }
+    .see-all { font-size: 13px; color: var(--accent); cursor: pointer; font-weight: 500; }
+
+    /* ===== CATEGORIES ===== */
+    .categories { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+    .cat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .cat-card:hover { box-shadow: 0 6px 20px rgba(0,102,255,0.12); transform: translateY(-3px); border-color: rgba(0,102,255,0.2); }
+    .cat-card.active { border-color: var(--accent); background: #f0f5ff; }
+    .cat-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+    .cat-name { font-size: 12px; font-weight: 500; color: var(--text); }
+    .cat-count { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    /* ===== PRODUCTS ===== */
+    .products-section { background: #fff; padding: 3rem 2.5rem; }
+    .filters { display: flex; gap: 8px; margin-bottom: 1.75rem; flex-wrap: wrap; }
+    .filter-btn { padding: 7px 18px; border-radius: 6px; font-size: 13px; border: 1px solid var(--border); background: #fff; cursor: pointer; transition: all 0.2s; color: var(--text); }
+    .filter-btn:hover, .filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .product-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all 0.2s; cursor: pointer; }
+    .product-card:hover { box-shadow: 0 10px 32px rgba(0,0,0,0.1); transform: translateY(-4px); }
+    .product-img { height: 170px; display: flex; align-items: center; justify-content: center; font-size: 58px; position: relative; border-bottom: 1px solid var(--border); }
+    .product-badge { position: absolute; top: 10px; left: 10px; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 4px; }
+    .badge-sale { background: #ff3b3b; color: #fff; }
+    .badge-new { background: var(--accent); color: #fff; }
+    .badge-hot { background: var(--gold); color: #fff; }
+    .wishlist-btn { position: absolute; top: 10px; right: 10px; background: #fff; border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+    .wishlist-btn:hover, .wishlist-btn.liked { color: #ff3b3b; border-color: #ff3b3b; background: #fff5f5; }
+    .product-info { padding: 1rem; }
+    .product-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; line-height: 1.4; }
+    .product-cat { font-size: 10px; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+    .stars { font-size: 11px; color: var(--gold); }
+    .review-count { font-size: 10px; color: var(--muted); margin-left: 4px; }
+    .product-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .price { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 600; color: var(--brand); }
+    .price-old { font-size: 12px; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+    .add-btn { background: var(--accent); color: #fff; border: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 500; transition: background 0.2s; }
+    .add-btn:hover { background: #0055dd; }
+
+    /* ===== DIRECTORS ===== */
+    .directors-section { background: var(--brand); padding: 3rem 2.5rem; }
+    .directors-title { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .directors-title span { color: var(--cyan); }
+    .directors-sub { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 2rem; }
+    .directors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .director-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 2rem; display: flex; align-items: flex-start; gap: 1.25rem; transition: border-color 0.2s; }
+    .director-card:hover { border-color: rgba(0,200,255,0.35); }
+    .director-avatar { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; border: 2px solid rgba(0,200,255,0.4); }
+    .avatar-1 { background: rgba(0,102,255,0.25); color: var(--cyan); }
+    .avatar-2 { background: rgba(0,200,255,0.15); color: var(--cyan); }
+    .director-role { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--cyan); font-weight: 500; margin-bottom: 5px; }
+    .director-name { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .director-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+    .director-tag { display: inline-block; margin-top: 10px; font-size: 11px; background: rgba(0,200,255,0.1); border: 1px solid rgba(0,200,255,0.25); color: var(--cyan); padding: 3px 12px; border-radius: 20px; }
+
+    /* ===== REVIEWS ===== */
+    .reviews-section { background: #f6f9ff; padding: 3rem 2.5rem; }
+    .reviews-summary { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; padding: 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+    .rating-big { text-align: center; padding-right: 2rem; border-right: 1px solid var(--border); }
+    .rating-num { font-family: 'Rajdhani', sans-serif; font-size: 56px; font-weight: 700; color: var(--brand); line-height: 1; }
+    .rating-stars-big { font-size: 18px; color: var(--gold); margin: 4px 0; }
+    .rating-total { font-size: 12px; color: var(--muted); }
+    .rating-bars { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; }
+    .bar-label { font-size: 12px; color: var(--muted); width: 30px; text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 7px; background: #e8edf5; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--gold); border-radius: 4px; }
+    .bar-count { font-size: 11px; color: var(--muted); width: 20px; flex-shrink: 0; }
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .review-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; transition: box-shadow 0.2s; }
+    .review-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+    .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .review-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .review-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .review-date { font-size: 11px; color: var(--muted); }
+    .review-stars { font-size: 12px; color: var(--gold); margin-bottom: 8px; }
+    .review-product { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 500; }
+    .review-text { font-size: 13px; color: #4a5568; line-height: 1.65; }
+    .verified-badge { font-size: 10px; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 20px; margin-left: auto; white-space: nowrap; }
+
+    /* ===== FEATURES ===== */
+    .features { background: var(--brand); padding: 2.5rem 2.5rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .feature-card { border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem; text-align: center; }
+    .feature-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+    .feature-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .feature-desc { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+    /* ===== CONTACT ===== */
+    .contact-section { background: #fff; padding: 3rem 2.5rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+    .contact-info { display: flex; flex-direction: column; gap: 14px; }
+    .contact-card { display: flex; align-items: flex-start; gap: 14px; background: #f6f9ff; border: 1px solid rgba(0,102,255,0.12); border-radius: 12px; padding: 1rem 1.25rem; }
+    .contact-card-icon { width: 42px; height: 42px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .contact-card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    .contact-card-val { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.6; }
+    .contact-card-val a { color: var(--accent); text-decoration: none; }
+    .contact-card-val a:hover { text-decoration: underline; }
+    .map-box { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #eef2f8; height: 180px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; margin-top: 14px; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .map-box:hover { border-color: var(--accent); }
+    .map-label { font-size: 13px; font-weight: 500; color: var(--accent); }
+    .map-addr { font-size: 11px; color: var(--muted); text-align: center; padding: 0 1rem; line-height: 1.6; }
+    .contact-form-wrap { background: var(--brand); border-radius: 16px; padding: 2rem; }
+    .form-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .form-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 1px; }
+    .form-group input, .form-group textarea, .form-group select { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; width: 100%; }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--cyan); }
+    .form-group select option { background: #0a1628; color: #fff; }
+    .form-group textarea { resize: vertical; min-height: 85px; }
+    .submit-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+    .submit-btn:hover { background: #0055dd; transform: translateY(-1px); }
+
+    /* ===== PROMO ===== */
+    .promo { background: linear-gradient(135deg, #0a1628 0%, #0a2040 100%); border-top: 1px solid rgba(0,200,255,0.2); border-bottom: 1px solid rgba(0,200,255,0.2); padding: 2.5rem 3rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .promo h2 { font-family: 'Rajdhani', sans-serif; color: #fff; font-size: 28px; font-weight: 700; }
+    .promo h2 em { color: var(--cyan); font-style: normal; }
+    .promo p { color: rgba(255,255,255,0.6); margin-top: 6px; font-size: 14px; }
+    .promo-code { background: rgba(0,200,255,0.1); border: 1px dashed rgba(0,200,255,0.4); color: var(--cyan); padding: 4px 14px; border-radius: 6px; font-size: 15px; font-weight: 500; display: inline-block; margin-top: 8px; letter-spacing: 2px; }
+    .promo-btn { background: var(--accent); color: #fff; border: none; padding: 14px 32px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+    .promo-btn:hover { background: #0055dd; }
+
+    /* ===== FOOTER ===== */
+    footer { background: #060e1a; color: rgba(255,255,255,0.5); padding: 2rem 3rem; }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .footer-logo { font-family: 'Rajdhani', sans-serif; color: #fff; font-size: 20px; font-weight: 700; }
+    .footer-logo span { color: var(--cyan); }
+    .footer-logo small { display: block; font-size: 9px; font-family: 'DM Sans', sans-serif; font-weight: 300; color: rgba(255,255,255,0.3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+    .footer-contact-mini { font-size: 12px; line-height: 2.1; color: rgba(255,255,255,0.45); }
+    .footer-contact-mini a { color: rgba(255,255,255,0.55); text-decoration: none; }
+    .footer-contact-mini a:hover { color: var(--cyan); }
+    .footer-directors { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 2; }
+    .footer-directors strong { color: rgba(255,255,255,0.65); font-weight: 500; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.07); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .footer-bottom p { font-size: 11px; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 12px; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ===== TOAST & FAB ===== */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--brand); border: 1px solid rgba(0,200,255,0.3); color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(16px); transition: all 0.3s; pointer-events: none; z-index: 9999; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .whatsapp-fab { position: fixed; bottom: 24px; left: 24px; z-index: 999; background: #25d366; color: #fff; border: none; border-radius: 50px; padding: 12px 20px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(37,211,102,0.35); transition: all 0.2s; text-decoration: none; }
+    .whatsapp-fab:hover { background: #1ebe5d; transform: translateY(-2px); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 2.5rem 1.5rem; }
+      .hero-right { display: none; }
+      .hero h1 { font-size: 36px; }
+      .categories { grid-template-columns: repeat(3, 1fr); }
+      .products { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .directors-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .promo { flex-direction: column; text-align: center; }
+      .footer-top { flex-direction: column; }
+    }
+    @media (max-width: 600px) {
+      .categories { grid-template-columns: repeat(2, 1fr); }
+      .products { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      .section, .products-section { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">
+      <div class="modal-logo-icon">📡</div>
+      <div class="modal-logo-text"><span>VK-IDS</span> Technologies</div>
+    </div>
+    <div id="auth-form-wrap">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+        <button class="auth-tab" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+      </div>
+      <!-- SIGNUP -->
+      <div id="form-signup">
+        <div class="input-row">
+          <div class="mform-group"><label>First Name</label><input type="text" id="su-fname" placeholder="e.g. Ravi"><div class="form-error" id="err-fname">Enter your first name</div></div>
+          <div class="mform-group"><label>Last Name</label><input type="text" id="su-lname" placeholder="e.g. Kumar"><div class="form-error" id="err-lname">Enter your last name</div></div>
+        </div>
+        <div class="mform-group"><label>Email Address</label><input type="email" id="su-email" placeholder="you@email.com"><div class="form-error" id="err-email">Enter a valid email</div></div>
+        <div class="mform-group"><label>Phone Number</label><input type="tel" id="su-phone" placeholder="+91 XXXXX XXXXX"><div class="form-error" id="err-phone">Enter a valid phone number</div></div>
+        <div class="mform-group">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="su-pw" placeholder="Min 8 characters" oninput="checkStrength(this.value)">
+            <button class="pw-toggle" onclick="togglePw('su-pw',this)" type="button">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+          <div class="form-error" id="err-pw">Password must be at least 8 characters</div>
+        </div>
+        <button class="auth-submit" onclick="doSignup()">Create My Account →</button>
+        <div class="divider"><div class="divider-line"></div><span class="divider-text">or sign up with</span><div class="divider-line"></div></div>
+        <div class="social-btns">
+          <button class="social-btn" onclick="socialAuth('Google')">🔵 Google</button>
+          <button class="social-btn" onclick="socialAuth('Facebook')">🔷 Facebook</button>
+        </div>
+        <div class="terms-note">By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></div>
+        <div class="switch-auth">Already have an account? <a onclick="switchTab('signin')">Sign in</a></div>
+      </div>
+      <!-- SIGNIN -->
+      <div id="form-signin" style="display:none">
+        <div class="mform-group"><label>Email Address</label><input type="email" id="si-email" placeholder="you@email.com"><div class="form-error" id="err-si-email">Enter your email</div></div>
+        <div class="mform-group">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="si-pw" placeholder="Your password">
+            <button class="pw-toggle" onclick="togglePw('si-pw',this)" type="button">👁</button>
+          </div>
+          <div class="form-error" id="err-si-pw">Enter your password</div>
+        </div>
+        <div class="forgot-link" onclick="showToast('📧 Password reset link sent to your email!')">Forgot password?</div>
+        <button class="auth-submit" onclick="doSignin()">Sign In →</button>
+        <div class="divider"><div class="divider-line"></div><span class="divider-text">or sign in with</span><div class="divider-line"></div></div>
+        <div class="social-btns">
+          <button class="social-btn" onclick="socialAuth('Google')">🔵 Google</button>
+          <button class="social-btn" onclick="socialAuth('Facebook')">🔷 Facebook</button>
+        </div>
+        <div class="switch-auth">New to VK-IDS? <a onclick="switchTab('signup')">Create an account</a></div>
+      </div>
+    </div>
+    <div class="auth-success" id="auth-success" style="display:none">
+      <span class="success-icon">🎉</span>
+      <div class="success-title" id="success-title">Welcome to VK-IDS!</div>
+      <div class="success-sub" id="success-sub">Your account has been created successfully.</div>
+      <button class="auth-submit" style="margin-top:1.5rem" onclick="closeModal()">Start Shopping →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== USER DROPDOWN ===== -->
+<div class="user-dropdown" id="user-dropdown">
+  <div class="dropdown-header">
+    <div class="dropdown-username" id="dd-name">—</div>
+    <div class="dropdown-email" id="dd-email">—</div>
+  </div>
+  <button class="dropdown-item">📦 My Orders</button>
+  <button class="dropdown-item">♥ Wishlist</button>
+  <button class="dropdown-item">⚙️ Account Settings</button>
+  <button class="dropdown-item">🎟️ My Coupons</button>
+  <div class="dropdown-divider"></div>
+  <button class="dropdown-item danger" onclick="doSignout()">↩ Sign Out</button>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="logo-wrap" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text"><span>VK-IDS</span> Technologies<small>Private Limited</small></div>
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="window.scrollTo({top:0,behavior:'smooth'})">Home</a></li>
+    <li><a onclick="filterAndScroll('cctv')">CCTV</a></li>
+    <li><a onclick="filterAndScroll('laptop')">Laptops</a></li>
+    <li><a onclick="filterAndScroll('desktop')">Desktops</a></li>
+    <li><a onclick="document.getElementById('reviews-section').scrollIntoView({behavior:'smooth'})">Reviews</a></li>
+    <li><a onclick="document.getElementById('contact-section').scrollIntoView({behavior:'smooth'})">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="icon-btn">🔍</button>
+    <div class="cart-badge">
+      <button class="icon-btn">🛒</button>
+      <span class="cbadge" id="cart-count">0</span>
+    </div>
+    <div id="nav-guest" style="display:flex;gap:8px">
+      <button class="nav-signin-btn" onclick="openModal('signin')">Sign In</button>
+      <button class="nav-signup-btn" onclick="openModal('signup')">Sign Up</button>
+    </div>
+    <div id="nav-user" style="display:none;position:relative">
+      <div class="user-pill" onclick="toggleDropdown()">
+        <div class="user-avatar" id="nav-avatar">?</div>
+        <span class="user-name" id="nav-username">User</span>
+        <span style="font-size:10px;color:rgba(255,255,255,0.5)">▾</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== MARQUEE ===== -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>📷 IP CCTV Cameras — Starting ₹1,999</span><span>💻 Laptops — Free Setup & Installation</span><span>🖥️ Desktops — Custom Build Available</span><span>🔒 Security Systems — Free Site Survey</span><span>📡 Networking Equipment — EMI Available</span><span>🛠️ AMC & Support Plans</span><span>📷 IP CCTV Cameras — Starting ₹1,999</span><span>💻 Laptops — Free Setup & Installation</span><span>🖥️ Desktops — Custom Build Available</span><span>🔒 Security Systems — Free Site Survey</span><span>📡 Networking Equipment — EMI Available</span><span>🛠️ AMC & Support Plans</span>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div style="position:relative;z-index:1">
+    <div class="hero-tag">🔒 Trusted Electronics & Security Solutions</div>
+    <h1>India's Premier <em>Electronics</em> & Security Store</h1>
+    <p>From IP CCTV systems to high-performance laptops and desktops — VK-IDS Technologies delivers cutting-edge electronics with expert installation and 24/7 support.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="btn-outline" onclick="openModal('signup')">Create Free Account</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-card featured"><div class="stat-label">Products in Stock</div><div class="stat-val">5,000+</div><div class="stat-trend">↑ New arrivals added weekly</div></div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">Happy Clients</div><div class="stat-val">12,400+</div><div class="stat-sub">Across Telangana</div></div>
+      <div class="stat-card"><div class="stat-label">Satisfaction</div><div class="stat-val">98.7%</div><div class="stat-sub">Verified reviews</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section class="section">
+  <div class="section-header"><h2 class="section-title">Shop by <span>Category</span></h2><a class="see-all">See all →</a></div>
+  <div class="categories">
+    <div class="cat-card active" onclick="filterCat(this,'cctv')"><span class="cat-icon">📷</span><div class="cat-name">CCTV Cameras</div><div class="cat-count">320 models</div></div>
+    <div class="cat-card" onclick="filterCat(this,'laptop')"><span class="cat-icon">💻</span><div class="cat-name">Laptops</div><div class="cat-count">210 models</div></div>
+    <div class="cat-card" onclick="filterCat(this,'desktop')"><span class="cat-icon">🖥️</span><div class="cat-name">Desktops</div><div class="cat-count">145 models</div></div>
+    <div class="cat-card" onclick="filterCat(this,'network')"><span class="cat-icon">📡</span><div class="cat-name">Networking</div><div class="cat-count">180 items</div></div>
+    <div class="cat-card" onclick="filterCat(this,'accessory')"><span class="cat-icon">💾</span><div class="cat-name">Storage & HDD</div><div class="cat-count">95 items</div></div>
+    <div class="cat-card" onclick="filterCat(this,'accessory')"><span class="cat-icon">🖱️</span><div class="cat-name">Accessories</div><div class="cat-count">430 items</div></div>
+  </div>
+</section>
+
+<!-- ===== PRODUCTS ===== -->
+<section class="products-section" id="products-section">
+  <div class="section-header"><h2 class="section-title">Featured <span>Products</span></h2><a class="see-all">View all →</a></div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter(this,'all')">All Products</button>
+    <button class="filter-btn" onclick="setFilter(this,'cctv')">CCTV</button>
+    <button class="filter-btn" onclick="setFilter(this,'laptop')">Laptops</button>
+    <button class="filter-btn" onclick="setFilter(this,'desktop')">Desktops</button>
+    <button class="filter-btn" onclick="setFilter(this,'network')">Networking</button>
+    <button class="filter-btn" onclick="setFilter(this,'accessory')">Accessories</button>
+  </div>
+  <div class="products" id="products-grid"></div>
+</section>
+
+<!-- ===== DIRECTORS ===== -->
+<section class="directors-section">
+  <h2 class="directors-title">Meet Our <span>Leadership</span></h2>
+  <p class="directors-sub">The visionaries driving VK-IDS Technologies forward</p>
+  <div class="directors-grid">
+    <div class="director-card">
+      <div class="director-avatar avatar-1">OC</div>
+      <div>
+        <div class="director-role">Director</div>
+        <div class="director-name">O. Chandrakala</div>
+        <div class="director-desc">Co-founder and Director of VK-IDS Technologies Pvt. Ltd., overseeing business strategy, operations, and client relationships across Hyderabad and Telangana.</div>
+        <span class="director-tag">VK-IDS Technologies Pvt. Ltd.</span>
+      </div>
+    </div>
+    <div class="director-card">
+      <div class="director-avatar avatar-2">UV</div>
+      <div>
+        <div class="director-role">Director</div>
+        <div class="director-name">U. Vijay</div>
+        <div class="director-desc">Co-founder and Director of VK-IDS Technologies Pvt. Ltd., leading technology procurement, product delivery, and technical support services for enterprise and residential clients.</div>
+        <span class="director-tag">VK-IDS Technologies Pvt. Ltd.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section class="reviews-section" id="reviews-section">
+  <div class="section-header"><h2 class="section-title">Customer <span>Reviews</span></h2><span style="font-size:13px;color:var(--muted)">Verified purchases only</span></div>
+  <div class="reviews-summary">
+    <div class="rating-big">
+      <div class="rating-num">4.8</div>
+      <div class="rating-stars-big">★★★★★</div>
+      <div class="rating-total">Based on 94 reviews</div>
+    </div>
+    <div class="rating-bars">
+      <div class="bar-row"><span class="bar-label">5★</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="bar-count">73</span></div>
+      <div class="bar-row"><span class="bar-label">4★</span><div class="bar-track"><div class="bar-fill" style="width:14%"></div></div><span class="bar-count">13</span></div>
+      <div class="bar-row"><span class="bar-label">3★</span><div class="bar-track"><div class="bar-fill" style="width:5%"></div></div><span class="bar-count">5</span></div>
+      <div class="bar-row"><span class="bar-label">2★</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span class="bar-count">2</span></div>
+      <div class="bar-row"><span class="bar-label">1★</span><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div><span class="bar-count">1</span></div>
+    </div>
+  </div>
+  <div class="reviews-grid" id="reviews-grid"></div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="features">
+  <div class="features-grid">
+    <div class="feature-card"><span class="feature-icon">🚚</span><div class="feature-title">Free Delivery</div><div class="feature-desc">Free shipping on orders above ₹5,000 across Hyderabad & Telangana</div></div>
+    <div class="feature-card"><span class="feature-icon">🔧</span><div class="feature-title">Free Installation</div><div class="feature-desc">Professional installation for CCTV and networking equipment</div></div>
+    <div class="feature-card"><span class="feature-icon">🛡️</span><div class="feature-title">1–3 Year Warranty</div><div class="feature-desc">Manufacturer warranty on all products with in-house support</div></div>
+    <div class="feature-card"><span class="feature-icon">📞</span><div class="feature-title">24/7 Support</div><div class="feature-desc">Round-the-clock technical assistance and AMC plans available</div></div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="contact-section" id="contact-section">
+  <div class="section-header"><h2 class="section-title">Get in <span>Touch</span></h2><span style="font-size:13px;color:var(--muted)">Mon – Sat, 9am – 7pm</span></div>
+  <div class="contact-grid">
+    <div>
+      <div class="contact-info">
+        <div class="contact-card">
+          <div class="contact-card-icon">📞</div>
+          <div><div class="contact-card-label">Phone / WhatsApp</div><div class="contact-card-val"><a href="tel:+918078086846">+91 80780 86846</a><br><a href="tel:+916309093532">+91 63090 93532</a></div></div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">✉️</div>
+          <div><div class="contact-card-label">Email</div><div class="contact-card-val"><a href="mailto:vkids.tech@gmail.com">vkids.tech@gmail.com</a></div></div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📍</div>
+          <div><div class="contact-card-label">Store Address</div><div class="contact-card-val" style="font-size:13px">H.No 6-210/46, Plt.No 205,<br>Raghavendra Nagra Colony,<br>Jillelaguda, Meerpet,<br>Hyderabad — 500097</div></div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">🕐</div>
+          <div><div class="contact-card-label">Business Hours</div><div class="contact-card-val" style="font-size:13px">Mon – Sat: 9:00 AM – 7:00 PM<br>Sunday: By Appointment Only</div></div>
+        </div>
+      </div>
+      <a class="map-box" href="https://maps.google.com/?q=Jillelaguda,Meerpet,Hyderabad" target="_blank">
+        <div style="font-size:32px">🗺️</div>
+        <div class="map-label">View on Google Maps</div>
+        <div class="map-addr">Raghavendra Nagra Colony, Jillelaguda, Meerpet, Hyderabad</div>
+      </a>
+    </div>
+    <div class="contact-form-wrap">
+      <div class="form-title">Send Us a Message</div>
+      <div class="form-sub">We'll get back to you within 24 hours</div>
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full name"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 XXXXX XXXXX"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Enquiry Type</label>
+        <select><option>CCTV Camera / Security System</option><option>Laptop / Desktop Purchase</option><option>Networking Equipment</option><option>Installation Service</option><option>AMC / Annual Maintenance</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your requirement..."></textarea></div>
+      <button class="submit-btn" onclick="showToast('✓ Enquiry sent! We will contact you soon.')">Send Enquiry →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROMO ===== -->
+<div class="promo">
+  <div>
+    <h2>Upgrade Your Security with <em>Smart CCTV</em></h2>
+    <p>Sign up and get a complete 4-camera IP CCTV system with free installation.</p>
+    <div class="promo-code">VKIDS20</div>
+  </div>
+  <button class="promo-btn" onclick="openModal('signup')">Get Free Quote</button>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo"><span>VK-IDS</span> Technologies<small>Private Limited</small></div>
+      <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.4);line-height:1.8;max-width:240px">Your trusted partner for CCTV, laptops, desktops & networking solutions in Hyderabad.</div>
+    </div>
+    <div class="footer-directors">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:6px">Directors</div>
+      <div><strong>O. Chandrakala</strong> — Director</div>
+      <div><strong>U. Vijay</strong> — Director</div>
+    </div>
+    <div class="footer-contact-mini">
+      <div>📞 <a href="tel:+918078086846">+91 80780 86846</a></div>
+      <div>📞 <a href="tel:+916309093532">+91 63090 93532</a></div>
+      <div>✉️ <a href="mailto:vkids.tech@gmail.com">vkids.tech@gmail.com</a></div>
+      <div>📍 Jillelaguda, Meerpet, Hyderabad</div>
+    </div>
+    <div class="footer-links" style="flex-direction:column;gap:10px">
+      <a href="#">CCTV Cameras</a><a href="#">Laptops & Desktops</a><a href="#">Networking</a><a href="#">AMC Plans</a><a href="#">Support</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 VK-IDS Technologies Pvt. Ltd. All rights reserved. | Hyderabad, Telangana</p>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Sitemap</a></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<a class="whatsapp-fab" href="https://wa.me/918078086846?text=Hi%20VK-IDS%20Technologies,%20I%20need%20assistance" target="_blank">💬 WhatsApp Us</a>
+
+<script>
+  const products = [
+    { id:1, name:'Hikvision 4MP Dome IP Camera', cat:'cctv', badge:'hot', price:4299, old:5999, emoji:'📷', stars:5, reviews:128 },
+    { id:2, name:'CP Plus 2MP Bullet Camera (Outdoor)', cat:'cctv', badge:'sale', price:2199, old:3499, emoji:'📹', stars:4, reviews:94 },
+    { id:3, name:'Dahua 8CH NVR Recorder', cat:'cctv', badge:'new', price:12499, old:null, emoji:'🖥️', stars:5, reviews:61 },
+    { id:4, name:'PTZ Speed Dome Camera 36x Zoom', cat:'cctv', badge:'hot', price:18999, old:24000, emoji:'🔭', stars:5, reviews:42 },
+    { id:5, name:'Dell Inspiron 15 i5 12th Gen', cat:'laptop', badge:'new', price:54990, old:62000, emoji:'💻', stars:5, reviews:210 },
+    { id:6, name:'HP Pavilion Ryzen 5 16GB RAM', cat:'laptop', badge:'sale', price:47999, old:58000, emoji:'💻', stars:4, reviews:176 },
+    { id:7, name:'Lenovo ThinkPad E14 i7', cat:'laptop', badge:null, price:72990, old:null, emoji:'💼', stars:5, reviews:88 },
+    { id:8, name:'Gaming Desktop i9 RTX 4070', cat:'desktop', badge:'hot', price:124999, old:null, emoji:'🖥️', stars:5, reviews:55 },
+    { id:9, name:'Office Desktop i5 + 24" Monitor', cat:'desktop', badge:'new', price:42999, old:52000, emoji:'🖥️', stars:4, reviews:103 },
+    { id:10, name:'TP-Link 24-Port Gigabit Switch', cat:'network', badge:null, price:8499, old:11000, emoji:'📡', stars:5, reviews:67 },
+    { id:11, name:'Seagate 4TB Surveillance HDD', cat:'accessory', badge:'sale', price:6799, old:8999, emoji:'💾', stars:4, reviews:149 },
+    { id:12, name:'Wireless Keyboard + Mouse Combo', cat:'accessory', badge:'new', price:1299, old:1999, emoji:'🖱️', stars:4, reviews:233 },
+  ];
+
+  const reviewsData = [
+    { name:'Ravi Kumar', initials:'RK', color:'#dbeafe', tcolor:'#1d4ed8', stars:5, product:'Hikvision 4MP Dome Camera', text:'Excellent quality camera. Installation was done within 24 hours of purchase. The night vision is crystal clear. Highly recommend VK-IDS for any CCTV requirement.', date:'Feb 2026' },
+    { name:'Sunita Reddy', initials:'SR', color:'#fce7f3', tcolor:'#9d174d', stars:5, product:'Dell Inspiron 15 i5', text:'Got my laptop delivered and fully set up the same day. The team was very professional and patient. Pricing was transparent with no hidden charges.', date:'Jan 2026' },
+    { name:'Mohammed Farhan', initials:'MF', color:'#d1fae5', tcolor:'#065f46', stars:5, product:'CP Plus Bullet Camera', text:'Installed 6 cameras across my shop. VK-IDS team did a clean job — wiring is neat and the DVR interface is easy to use. Will order again for my second shop.', date:'Jan 2026' },
+    { name:'Priya Sharma', initials:'PS', color:'#fef3c7', tcolor:'#92400e', stars:4, product:'HP Pavilion Ryzen 5', text:'Good laptop at a fair price. Delivery was prompt. Minor delay in setup but the support team resolved it the same evening over phone.', date:'Dec 2025' },
+    { name:'Anil Yadav', initials:'AY', color:'#ede9fe', tcolor:'#5b21b6', stars:5, product:'Dahua 8CH NVR Recorder', text:'Running a 24/7 recording setup for my warehouse. The NVR has been flawless for 3 months. VK-IDS also helped configure remote access on my phone.', date:'Dec 2025' },
+    { name:'Lakshmi Devi', initials:'LD', color:'#ffedd5', tcolor:'#c2410c', stars:5, product:'Office Desktop Setup', text:'Ordered 4 desktops for our office along with monitors. The team delivered, assembled, and configured everything including antivirus and Office in a single visit.', date:'Nov 2025' },
+  ];
+
+  let cart = 0, liked = new Set(), currentUser = null;
+
+  function getBg(cat) { return {cctv:'#f0f4ff',laptop:'#f0f9ff',desktop:'#f5f0ff',network:'#f0fff4',accessory:'#fffbf0'}[cat]||'#f8f8f8'; }
+  function getBadgeClass(b) { return {sale:'badge-sale',new:'badge-new',hot:'badge-hot'}[b]||''; }
+
+  function renderProducts(filter='all') {
+    const grid = document.getElementById('products-grid');
+    const v = filter==='all' ? products : products.filter(p=>p.cat===filter);
+    grid.innerHTML = v.map(p=>`
+      <div class="product-card">
+        <div class="product-img" style="background:${getBg(p.cat)}">
+          ${p.badge?`<span class="product-badge ${getBadgeClass(p.badge)}">${p.badge.toUpperCase()}</span>`:''}
+          <button class="wishlist-btn ${liked.has(p.id)?'liked':''}" onclick="toggleLike(this,${p.id})">♥</button>
+          ${p.emoji}
+        </div>
+        <div class="product-info">
+          <div class="product-cat">${p.cat.toUpperCase()}</div>
+          <div class="product-name">${p.name}</div>
+          <div style="margin-top:4px"><span class="stars">${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)}</span><span class="review-count">(${p.reviews})</span></div>
+          <div class="product-bottom">
+            <div><span class="price">₹${p.price.toLocaleString('en-IN')}</span>${p.old?`<span class="price-old">₹${p.old.toLocaleString('en-IN')}</span>`:''}</div>
+            <button class="add-btn" onclick="addToCart()">+ Add</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderReviews() {
+    document.getElementById('reviews-grid').innerHTML = reviewsData.map(r=>`
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar" style="background:${r.color};color:${r.tcolor}">${r.initials}</div>
+          <div><div class="review-name">${r.name}</div><div class="review-date">${r.date}</div></div>
+          <span class="verified-badge">✓ Verified</span>
+        </div>
+        <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+        <div class="review-product">${r.product}</div>
+        <div class="review-text">${r.text}</div>
+      </div>`).join('');
+  }
+
+  function toggleLike(btn,id) {
+    if(!currentUser){openModal('signup');showToast('👤 Sign in to save your wishlist!');return;}
+    if(liked.has(id)){liked.delete(id);btn.classList.remove('liked');}
+    else{liked.add(id);btn.classList.add('liked');showToast('♥ Added to wishlist!');}
+  }
+  function addToCart() { cart++;document.getElementById('cart-count').textContent=cart;showToast('✓ Added to cart!'); }
+  function setFilter(btn,val) { document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderProducts(val); }
+  function filterCat(el,cat) { document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderProducts(cat); }
+  function filterAndScroll(cat) { renderProducts(cat);document.getElementById('products-section').scrollIntoView({behavior:'smooth'}); }
+
+  // AUTH
+  function openModal(tab) {
+    document.getElementById('auth-modal').classList.add('open');
+    document.getElementById('auth-form-wrap').style.display='block';
+    document.getElementById('auth-success').style.display='none';
+    switchTab(tab||'signup');
+  }
+  function closeModal() { document.getElementById('auth-modal').classList.remove('open'); }
+  document.getElementById('auth-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+  function switchTab(tab) {
+    document.getElementById('form-signup').style.display=tab==='signup'?'block':'none';
+    document.getElementById('form-signin').style.display=tab==='signin'?'block':'none';
+    document.getElementById('tab-signup').className='auth-tab'+(tab==='signup'?' active':'');
+    document.getElementById('tab-signin').className='auth-tab'+(tab==='signin'?' active':'');
+    clearErrors();
+  }
+  function clearErrors() {
+    document.querySelectorAll('.form-error').forEach(e=>e.classList.remove('show'));
+    document.querySelectorAll('.mform-group input').forEach(i=>i.classList.remove('error'));
+  }
+  function showError(id,inputId) {
+    document.getElementById(id).classList.add('show');
+    if(inputId)document.getElementById(inputId).classList.add('error');
+  }
+  function checkStrength(pw) {
+    const fill=document.getElementById('strength-fill'),label=document.getElementById('strength-label');
+    if(!pw){fill.style.width='0%';label.textContent='';return;}
+    let score=0;
+    if(pw.length>=8)score++;
+    if(/[A-Z]/.test(pw))score++;
+    if(/[0-9]/.test(pw))score++;
+    if(/[^A-Za-z0-9]/.test(pw))score++;
+    const levels=[['','',''],['25%','#ef4444','Weak'],['50%','#f59e0b','Fair'],['75%','#3b82f6','Good'],['100%','#22c55e','Strong']];
+    const l=levels[score]||levels[0];
+    fill.style.width=l[0];fill.style.background=l[1];label.textContent=l[2];label.style.color=l[1];
+  }
+  function togglePw(id,btn) {
+    const inp=document.getElementById(id);
+    inp.type=inp.type==='password'?'text':'password';
+    btn.textContent=inp.type==='password'?'👁':'🙈';
+  }
+  function doSignup() {
+    clearErrors();
+    const fn=document.getElementById('su-fname').value.trim();
+    const ln=document.getElementById('su-lname').value.trim();
+    const em=document.getElementById('su-email').value.trim();
+    const ph=document.getElementById('su-phone').value.trim();
+    const pw=document.getElementById('su-pw').value;
+    let ok=true;
+    if(!fn){showError('err-fname','su-fname');ok=false;}
+    if(!ln){showError('err-lname','su-lname');ok=false;}
+    if(!em||!/\S+@\S+\.\S+/.test(em)){showError('err-email','su-email');ok=false;}
+    if(!ph||ph.length<8){showError('err-phone','su-phone');ok=false;}
+    if(!pw||pw.length<8){showError('err-pw','su-pw');ok=false;}
+    if(!ok)return;
+    currentUser={name:fn+' '+ln,email:em,initials:(fn[0]+ln[0]).toUpperCase()};
+    showSuccess('Welcome, '+fn+'! 🎉','Your account has been created. You can now track orders, save wishlists, and enjoy exclusive member deals.');
+    updateNavUser();
+  }
+  function doSignin() {
+    clearErrors();
+    const em=document.getElementById('si-email').value.trim();
+    const pw=document.getElementById('si-pw').value;
+    let ok=true;
+    if(!em){showError('err-si-email','si-email');ok=false;}
+    if(!pw){showError('err-si-pw','si-pw');ok=false;}
+    if(!ok)return;
+    const name=em.split('@')[0].replace(/[^a-zA-Z]/g,' ').trim();
+    const displayName=name.charAt(0).toUpperCase()+name.slice(1);
+    currentUser={name:displayName,email:em,initials:displayName.slice(0,2).toUpperCase()};
+    showSuccess('Welcome back, '+displayName+'!','You are now signed in to your VK-IDS Technologies account.');
+    updateNavUser();
+  }
+  function socialAuth(provider) {
+    currentUser={name:'VK-IDS User',email:'user@'+provider.toLowerCase()+'.com',initials:'VU'};
+    showSuccess('Signed in with '+provider+'!','You are now connected to your VK-IDS Technologies account.');
+    updateNavUser();
+  }
+  function showSuccess(title,sub) {
+    document.getElementById('auth-form-wrap').style.display='none';
+    document.getElementById('auth-success').style.display='block';
+    document.getElementById('success-title').textContent=title;
+    document.getElementById('success-sub').textContent=sub;
+  }
+  function updateNavUser() {
+    if(!currentUser)return;
+    document.getElementById('nav-guest').style.display='none';
+    document.getElementById('nav-user').style.display='block';
+    document.getElementById('nav-avatar').textContent=currentUser.initials;
+    document.getElementById('nav-username').textContent=currentUser.name.split(' ')[0];
+    document.getElementById('dd-name').textContent=currentUser.name;
+    document.getElementById('dd-email').textContent=currentUser.email;
+  }
+  function toggleDropdown() { document.getElementById('user-dropdown').classList.toggle('open'); }
+  function doSignout() {
+    currentUser=null;
+    document.getElementById('nav-guest').style.display='flex';
+    document.getElementById('nav-user').style.display='none';
+    document.getElementById('user-dropdown').classList.remove('open');
+    showToast('👋 Signed out successfully');
+  }
+  document.addEventListener('click',function(e){
+    const dd=document.getElementById('user-dropdown');
+    const pill=document.getElementById('nav-user');
+    if(!pill.contains(e.target))dd.classList.remove('open');
+  });
+  function showToast(msg) {
+    const t=document.getElementById('toast');t.textContent=msg;
+    t.classList.add('show');clearTimeout(window._tt);
+    window._tt=setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  renderProducts();
+  renderReviews();
+</script>
+</body>
+</html>
